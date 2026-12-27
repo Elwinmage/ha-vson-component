@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from custom_components.vson_cloud.binary_sensor import (
     BINARY_DESCRIPTIONS,
     VsonBinarySensor,
@@ -28,6 +30,21 @@ def test_firmware_sensor_value(coordinator):
     sensor = VsonSensor(coordinator, MOCK_DID, _desc(SENSOR_DESCRIPTIONS, "firmware"))
     assert sensor.native_value == "1.0.3"
 
+def test_last_feed_time_local_and_updates(coordinator, monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    
+    from homeassistant.components.sensor import SensorDeviceClass
+    from homeassistant.util import dt as dt_util
+
+    local_tz = ZoneInfo("Europe/Paris")
+    with monkeypatch.context() as patch:
+        patch.setattr(dt_util, "DEFAULT_TIME_ZONE", local_tz)
+        sensor = VsonSensor(
+            coordinator, MOCK_DID, _desc(SENSOR_DESCRIPTIONS, "last_feed_time")
+        )
+        assert sensor.device_class == SensorDeviceClass.TIMESTAMP
+        assert sensor.native_value == datetime(2026, 11, 12, 8, tzinfo=local_tz)
 
 async def test_battery_sensor_skipped_when_absent(hass, mock_client):
     """A mains-powered feeder (no 'battery' field) gets no battery sensor."""
@@ -200,3 +217,22 @@ async def test_platforms_skip_unsupported_capabilities(hass, coordinator):
     for platform in (binary_sensor, button, sensor, switch):
         await platform.async_setup_entry(hass, entry, added.extend)
     assert sorted(e.entity_description.key for e in added) == ["online", "refresh"]
+
+
+@pytest.mark.parametrize("value", ["n/a", "2026-02-31 08:00:00", 123])
+def test_last_feed_time_invalid(coordinator, caplog, value):
+    coordinator.data[MOCK_DID].home["time"] = value
+    sensor = VsonSensor(
+        coordinator, MOCK_DID, _desc(SENSOR_DESCRIPTIONS, "last_feed_time")
+    )
+    assert sensor.native_value is None
+    assert "Invalid last feed time" in caplog.text
+
+
+@pytest.mark.parametrize("value", ["", None])
+def test_last_feed_time_empty(coordinator, caplog, value):
+    coordinator.data[MOCK_DID].home["time"] = value
+    sensor = VsonSensor(
+        coordinator, MOCK_DID, _desc(SENSOR_DESCRIPTIONS, "last_feed_time")
+    )
+    assert sensor.native_value is None

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -16,13 +17,31 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import VsonCoordinator
-from .devices import CAP_BATTERY, CAP_FIRMWARE, VsonDevice
+from .devices import CAP_BATTERY, CAP_FIRMWARE, CAP_LAST_FEED_TIME, VsonDevice
 from .entity import ReefRoleMixin, VsonEntity
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _last_feed_time(device: VsonDevice) -> datetime | None:
+    """Parse the feeder's local last feeding time."""
+    value = device.home.get("time")
+    if not value:
+        return None
+    try:
+        parsed = dt_util.parse_datetime(value)
+    except (TypeError, ValueError):
+        parsed = None
+    if parsed is None:
+        _LOGGER.warning(
+            "Invalid last feed time for device %s: %r", device.device_id, value
+        )
+        return None
+    return dt_util.as_local(parsed)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -52,6 +71,14 @@ SENSOR_DESCRIPTIONS: tuple[VsonSensorDescription, ...] = (
         attr="version",
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:chip",
+    ),
+    VsonSensorDescription(
+        key="last_feed_time",
+        translation_key="last_feed_time",
+        capability=CAP_LAST_FEED_TIME,
+        value_fn=_last_feed_time,
+        device_class=SensorDeviceClass.TIMESTAMP,
+        icon="mdi:clock-outline",
     ),
 )
 
