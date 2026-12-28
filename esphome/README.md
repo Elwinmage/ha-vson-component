@@ -73,15 +73,28 @@ writes only the app, so the stock bootloader is preserved.
 | TX | **RX** | middle, lower half |
 | RX | **TX** | just below RX |
 | GND | **GND** | top right (next to the black wire) |
-| 3.3 V / VCC | — | **do not connect** |
+| 3.3 V / VCC | **VDD** | top right, left of GND — **leave unconnected at first**, see below |
 
-**Do not power the board during the first flash — no DC jack, and no adapter
-VCC.** In bootloader mode the module draws almost nothing and runs off the TX
-line alone; adding a second supply (the jack *or* the adapter's 3.3 V) made this
-unit reset instead of flashing. So connect **only GND + TX + RX**. (If your unit
-stays completely dead with just those three, connect the adapter's 3.3 V to VCC
-— but never together with the DC jack. The jack is for normal operation, once
-the feeder is reassembled, not for the wired flash.)
+**Powering the board: it depends on your unit.** Two opposite behaviours have
+been reported, probably because several hardware revisions exist:
+
+| Variant | Connect | Seen on |
+|---|---|---|
+| **A — try this first** | GND + TX + RX only | the board in the photo (`WP8621 V12`, WiFi module `WIFI001_V20`): the module runs off the TX line, and adding 3.3 V made it reset instead of flashing |
+| **B — if the board does not respond** | GND + TX + RX **+ adapter 3.3 V to VDD** | a user's unit (revision not known yet): unresponsive until 3.3 V was supplied |
+
+Start with variant A. If `ltchiptool` never gets past *Connecting…*, unplug the
+adapter, add the 3.3 V wire and try again.
+
+> **Whichever variant you use:**
+> - **Never connect the DC jack during the wired flash.** It is for normal
+>   operation, once the feeder is reassembled.
+> - Use **3.3 V only, never 5 V**: check the adapter's voltage jumper first.
+
+If you flash a unit, please
+[open an issue](https://github.com/Elwinmage/ha-vson-component/issues) with the
+reference printed on your board and the variant that worked, so this table can
+be completed.
 
 > Tip: back up the original firmware first (same wiring), so you can always
 > return to stock:
@@ -220,10 +233,13 @@ of `fishfeeder.yaml`.
   stock-bootloader format. Check the `VSON OTA:` line is in the build log; if
   not, the component is served from cache — set `refresh: always` on the
   `vson_feeder` external component for one build.
-- **`ltchiptool` never connects.** Keep only GND + TX + RX (no jack, no VCC) and
-  unplug/replug the adapter while it says *Connecting…*. If still nothing, swap
-  the board's RX/TX. If the board seems dead, add the adapter's 3.3 V to VCC
-  (without the jack).
+- **`ltchiptool` never connects, or the board seems dead.** Start with GND + TX +
+  RX only (no jack) and unplug/replug the adapter while it says *Connecting…*.
+  If still nothing, swap the board's RX/TX. Then try the other power variant:
+  some units only respond with the adapter's 3.3 V on VDD (see
+  [Wiring](#wiring)).
+- **The board resets during the wired flash.** If 3.3 V is connected to VDD,
+  remove it and keep only GND + TX + RX. Check that the DC jack is unplugged.
 - **Nothing boots after flashing.** Re-flash; an unstable supply during the
   write can leave an incomplete image. Once flashed, remember the app itself
   needs real power — run it from the feeder's DC jack, not from the TX line.
