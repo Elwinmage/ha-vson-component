@@ -13,13 +13,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, EntityCategory
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import VsonCoordinator
-from .devices import CAP_BATTERY, CAP_FIRMWARE, VsonDevice
+from .devices import CAP_BATTERY, CAP_FIRMWARE, CAP_TOP_OFF, VsonDevice
 from .entity import ReefRoleMixin, VsonEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -52,6 +52,75 @@ SENSOR_DESCRIPTIONS: tuple[VsonSensorDescription, ...] = (
         attr="version",
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:chip",
+    ),
+    VsonSensorDescription(
+        key="last_end",
+        translation_key="last_end",
+        capability=CAP_TOP_OFF,
+        icon="mdi:clock-check-outline",
+        value_fn=lambda dev: dev.top_off.get("last_end"),
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    VsonSensorDescription(
+        key="duration",
+        translation_key="duration",
+        capability=CAP_TOP_OFF,
+        icon="mdi:timer-check-outline",
+        value_fn=lambda dev: dev.top_off.get("duration"),
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+    ),
+    VsonSensorDescription(
+        key="today_count",
+        translation_key="today_count",
+        capability=CAP_TOP_OFF,
+        icon="mdi:counter",
+        value_fn=lambda dev: dev.top_off.get("today_count"),
+    ),
+    VsonSensorDescription(
+        key="today_seconds",
+        translation_key="today_seconds",
+        capability=CAP_TOP_OFF,
+        icon="mdi:timer-outline",
+        value_fn=lambda dev: dev.top_off.get("today_seconds"),
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+    ),
+    VsonSensorDescription(
+        key="limit",
+        translation_key="limit",
+        capability=CAP_TOP_OFF,
+        icon="mdi:timer-alert-outline",
+        value_fn=lambda dev: dev.top_off.get("limit"),
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+    ),
+    VsonSensorDescription(
+        key="power",
+        translation_key="power",
+        capability=CAP_TOP_OFF,
+        icon="mdi:pump",
+        value_fn=lambda dev: dev.top_off.get("power"),
+        native_unit_of_measurement=PERCENTAGE,
+    ),
+    VsonSensorDescription(
+        key="quality",
+        translation_key="quality",
+        capability=CAP_TOP_OFF,
+        icon="mdi:water-percent",
+        value_fn=lambda dev: dev.top_off.get("quality"),
+        native_unit_of_measurement=PERCENTAGE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    VsonSensorDescription(
+        key="last_seen",
+        translation_key="last_seen",
+        capability=CAP_TOP_OFF,
+        icon="mdi:cloud-check-outline",
+        value_fn=lambda dev: dev.top_off.get("last_seen"),
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
 )
 
@@ -96,3 +165,13 @@ class VsonSensor(ReefRoleMixin, VsonEntity, SensorEntity):  # type: ignore[misc]
         if self._desc.value_fn is not None:
             return self._desc.value_fn(dev)
         return dev.value(self._desc.attr)
+
+    @property
+    def extra_state_attributes(self) -> dict | None:  # type: ignore[override]
+        attrs = super().extra_state_attributes
+        if self._desc.key == "last_end" and (dev := self._device):
+            return {
+                **(attrs or {}),
+                "recent_records": dev.top_off.get("records", [])[-10:][::-1],
+            }
+        return attrs

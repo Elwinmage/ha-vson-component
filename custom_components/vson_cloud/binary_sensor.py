@@ -103,6 +103,34 @@ BINARY_DESCRIPTIONS: tuple[VsonBinaryDescription, ...] = (
         icon="mdi:timer-alert-outline",
         value_fn=lambda dev: _top_off_flag(dev, "isTimeoutException"),
     ),
+    VsonBinaryDescription(
+        key="auto",
+        translation_key="auto",
+        capability=CAP_TOP_OFF,
+        value_fn=lambda dev: dev.top_off.get("auto"),
+    ),
+    VsonBinaryDescription(
+        key="limited",
+        translation_key="limited",
+        capability=CAP_TOP_OFF,
+        value_fn=lambda dev: dev.top_off.get("limited"),
+    ),
+    VsonBinaryDescription(
+        key="status_ok",
+        translation_key="status_ok",
+        capability=CAP_TOP_OFF,
+        value_fn=lambda dev: dev.top_off.get("status_ok"),
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    VsonBinaryDescription(
+        key="history_ok",
+        translation_key="history_ok",
+        capability=CAP_TOP_OFF,
+        value_fn=lambda dev: dev.top_off.get("history_ok"),
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
 )
 
 

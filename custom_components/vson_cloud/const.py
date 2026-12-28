@@ -87,6 +87,8 @@ TYPE_WP8623 = "8623"  # Constant.X1
 
 # Wi-Fi automatic top-off unit (Waterflowers).
 TYPE_WATERFLOWERS = "86132"
+EP_WATERFLOWERS_EQUIPMENT = "queryWaterflowersEquipment"  # field: id
+EP_WATERFLOWERS_RECORDS = "queryWaterflowersRecords"  # fields: mac, page
 EP_WATERFLOWERS_HOMEPAGE = "queryWaterflowersHomepage"  # field: mac
 
 # Manual-feed strategies.

@@ -110,10 +110,46 @@ All of them are documented together on the [ReefTech project page](https://elwin
 | Device | Model `type` | Entities |
 |---|---|---|
 | **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
-| **Wi-Fi automatic top-off unit** | `86132` | Online, Top-off pump (running), Water level probe (connected), Water level warning, Top-off timeout, Refresh |
+| **Wi-Fi automatic top-off unit** | `86132` | Online, pump, probe, warnings, automatic mode, time limit, top-off records and events, diagnostics, Refresh |
 | **Any other VSON device** | *detected* | Online, Refresh |
 
-The top-off unit uses `queryWaterflowersHomepage` for read-only monitoring. The pump sensor reports activity at the time of the poll, so a short run can fall between polls. The water level warning is a binary signal. It becomes unknown when the probe is disconnected. Automatic filling and pump control remain with the device and its app.
+### Wi-Fi automatic top-off (86132)
+
+Automatic filling and pump control stay with the device and its app. Home Assistant reads three endpoints using the existing VSON session.
+
+- **Live state** (`queryWaterflowersHomepage`) includes pump activity, probe connection, water level warning, timeout, pump power setting and the vendor's water quality indicator. The warning is a binary signal and becomes unknown when the probe is disconnected. Only the device's timeout flag raises the timeout sensor. Enable the optional Last confirmed online diagnostic for a timestamp on every successful online poll.
+- **Settings** (`queryWaterflowersEquipment`) report automatic mode, the time limit and whether it is enabled. The integration checks these about every ten minutes.
+- **Completed runs** (`queryWaterflowersRecords`) include short runs that finish between live polls. The integration checks roughly every 90 seconds and on a transition from running to stopped, subject to the configured poll interval. Last top-off includes up to ten recent records in `recent_records`. Other sensors show the latest duration, today's count and total seconds. VSON supplies times without offsets, so set Home Assistant to the same time zone as the device.
+
+The Top-off activity event entity uses the first successful read as a baseline. It then emits a `refill` event per new completion, oldest first, with `start`, `end` and `seconds` attributes. HA restores the last processed completion time after restart. A `gap` event indicates older runs may be missing. Reads are bounded to four pages. If today's history is incomplete, daily totals become unknown. Live data and record availability have separate diagnostics. HA Recorder keeps entity history.
+
+<details>
+<summary>Optional Home Assistant timeout and recovery notifications</summary>
+
+Replace the example entity ID with your Top-off timeout sensor. The automation waits for an explicit clear, including through temporary unknown or unavailable states. Reloading automations or restarting HA cancels an active wait. For other warnings, use separate notification IDs.
+
+```yaml
+automation:
+  - alias: Tank top-off timeout
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tank_top_off_timeout
+        to: "on"
+    actions:
+      - action: persistent_notification.create
+        data:
+          notification_id: tank_top_off_timeout
+          message: "The top-off unit reported a timeout. Check the tank."
+      - wait_template: "{{ is_state('binary_sensor.tank_top_off_timeout', 'off') }}"
+      - action: persistent_notification.create
+        data:
+          notification_id: tank_top_off_timeout
+          message: "The top-off unit cleared its timeout flag."
+```
+
+</details>
 
 ## How it works
 

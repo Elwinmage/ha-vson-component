@@ -52,16 +52,41 @@
   },
   "entity": {
     "sensor": {
+      "last_end": { "name": "Dernier remplissage" },
+      "duration": { "name": "Durée du dernier remplissage" },
+      "today_count": { "name": "Remplissages du jour" },
+      "today_seconds": { "name": "Durée de remplissage du jour" },
+      "limit": { "name": "Durée maximale de remplissage" },
+      "power": { "name": "Réglage de puissance de la pompe" },
+      "quality": { "name": "Indicateur de qualité de l’eau" },
+      "last_seen": { "name": "Dernière connexion confirmée" },
       "battery": { "name": "Batterie" },
       "firmware": { "name": "Micrologiciel" }
     },
     "binary_sensor": {
+      "auto": { "name": "Remplissage automatique" },
+      "limited": { "name": "Limite de durée activée" },
+      "status_ok": { "name": "Données en temps réel disponibles" },
+      "history_ok": { "name": "Historique des remplissages disponible" },
       "online": { "name": "En ligne" },
       "food_shortage": { "name": "Manque de nourriture" },
       "top_off_pump": { "name": "Pompe de l’osmolateur" },
       "level_probe": { "name": "Sonde de niveau d’eau" },
       "water_warning": { "name": "Alerte de niveau d’eau" },
       "top_off_timeout": { "name": "Durée maximale de remplissage dépassée" }
+    },
+    "event": {
+      "top_off": {
+        "name": "Activité de l’osmolateur",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "refill": "Remplissage terminé",
+              "gap": "Historique des remplissages incomplet"
+            }
+          }
+        }
+      }
     },
     "button": {
       "feed": { "name": "Nourrir maintenant" },

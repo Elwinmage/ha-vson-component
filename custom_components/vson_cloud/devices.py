@@ -161,6 +161,7 @@ class VsonDevice:
 
     raw: dict = field(default_factory=dict)
     home: dict = field(default_factory=dict)
+    top_off: dict = field(default_factory=dict)
 
     @property
     def device_id(self) -> str:
