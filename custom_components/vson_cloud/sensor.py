@@ -34,6 +34,9 @@ from .entity import ReefRoleMixin, VsonEntity
 
 _LOGGER = logging.getLogger(__name__)
 
+# (device id, field) pairs whose invalid feed time was already reported.
+_INVALID_TIME_REPORTED: set[tuple[str, str]] = set()
+
 
 def _last_feed_time(
     device: VsonDevice, key: str = "time", time_zone: str | None = None
@@ -43,6 +46,7 @@ def _last_feed_time(
     It is read in Home Assistant's time zone unless ``time_zone`` is given.
     """
     value = device.home.get(key)
+    source = (device.device_id, key)
     if not value:
         return None
     try:
@@ -50,11 +54,15 @@ def _last_feed_time(
     except (TypeError, ValueError):
         parsed = None
     if parsed is None:
-        # Evaluated on every state write: a warning would flood the log.
-        _LOGGER.debug(
-            "Invalid last feed time for device %s: %r", device.device_id, value
+        # Evaluated on every state write: warn once, then stay at debug level.
+        level = logging.DEBUG if source in _INVALID_TIME_REPORTED else logging.WARNING
+        _INVALID_TIME_REPORTED.add(source)
+        _LOGGER.log(
+            level, "Invalid last feed time for device %s: %r", device.device_id, value
         )
         return None
+    # Valid again: a later failure is worth a new warning.
+    _INVALID_TIME_REPORTED.discard(source)
     if time_zone and parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=ZoneInfo(time_zone))
     return dt_util.as_local(parsed)

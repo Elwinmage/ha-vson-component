@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
@@ -11,7 +12,12 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.vson_cloud.client import VsonApiError, VsonClient
 from custom_components.vson_cloud.const import DOMAIN
-from custom_components.vson_cloud.devices import WP8615_FAMILY, resolve_family
+from custom_components.vson_cloud.devices import (
+    WP8615_FAMILY,
+    VsonDevice,
+    resolve_family,
+)
+from custom_components.vson_cloud.sensor import _INVALID_TIME_REPORTED, _last_feed_time
 
 from .conftest import MOCK_CONFIG_ENTRY_DATA
 
@@ -131,3 +137,29 @@ async def test_client_requests(monkeypatch):
         ("updateBlywFeedIsOpen", {"id": DID, "isOpen": "1", "type": "0"}),
         ("updateBlywFeedIsOpen", {"id": DID, "isOpen": "0", "type": "1"}),
     ]
+
+
+async def test_settings_win_over_live_schedule_flags(client):
+    client.blyw_home.return_value = {**HOME, "lIsOpen": "0", "rIsOpen": "1"}
+    client.blyw_equipment.return_value = {"lIsOpen": "1", "rIsOpen": None}
+    home = await WP8615_FAMILY.fetch_home(client, DEVICE)
+    assert home == {**HOME, "lIsOpen": "1", "rIsOpen": "1"}
+
+
+def test_invalid_time_warns_once_until_valid_again(caplog):
+    _INVALID_TIME_REPORTED.clear()
+    caplog.set_level(logging.DEBUG)
+
+    def read(value, key="lastTimeL"):
+        caplog.clear()
+        device = VsonDevice(raw=DEVICE, home={key: value})
+        _last_feed_time(device, key)
+        return [record.levelname for record in caplog.records]
+
+    assert read("n/a") == ["WARNING"]
+    assert read("n/a") == ["DEBUG"]
+    # Each port is reported on its own.
+    assert read("n/a", "lastTimeR") == ["WARNING"]
+    assert read("2026-12-28 16:00:00") == []
+    assert read("n/a") == ["WARNING"]
+    _INVALID_TIME_REPORTED.clear()

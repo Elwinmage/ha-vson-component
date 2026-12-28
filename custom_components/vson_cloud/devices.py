@@ -80,7 +80,13 @@ async def _fetch_blyw_home(client: VsonClient, device: dict) -> dict:
         # Keep the live state: only the schedule switches become unknown.
         _LOGGER.debug("Schedule settings unavailable for %s: %s", device_id, exc)
         return home
-    return {**{key: settings.get(key) for key in ("lIsOpen", "rIsOpen")}, **home}
+    # The settings are the reference for the switches, whatever the live data says.
+    schedules = {
+        key: settings[key]
+        for key in ("lIsOpen", "rIsOpen")
+        if settings.get(key) is not None
+    }
+    return {**home, **schedules}
 
 
 async def _fetch_waterflowers_home(client: VsonClient, device: dict) -> dict:
