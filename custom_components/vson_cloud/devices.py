@@ -47,6 +47,7 @@ CAP_SCHEDULE = "schedule"  # feeder: scheduled-feeding switch
 CAP_BATTERY = "battery"  # feeder: battery sensor
 CAP_FOOD_LEVEL = "food_level"  # feeder: food-shortage binary sensor
 CAP_FIRMWARE = "firmware"  # firmware-version diagnostic sensor
+CAP_LAST_FEED_TIME = "last_feed_time"  # feeder: last feeding timestamp
 
 
 async def _fetch_none(_client: VsonClient, _device: dict) -> dict:
@@ -87,6 +88,7 @@ _FEEDER_CAPS = frozenset(
         CAP_BATTERY,
         CAP_FOOD_LEVEL,
         CAP_FIRMWARE,
+        CAP_LAST_FEED_TIME,
     }
 )
 

@@ -109,7 +109,7 @@ All of them are documented together on the [ReefTech project page](https://elwin
 
 | Device | Model `type` | Entities |
 |---|---|---|
-| **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last Feed Time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
 | **Any other VSON device** | *detected* | Online, Refresh |
 
 The feeder is driven by the cloud's `Bley` endpoints. Other families are added in `custom_components/vson_cloud/devices.py` by declaring a new `DeviceFamily`; no change to the platforms is needed.
@@ -120,7 +120,7 @@ Everything goes through plain HTTPS POST requests against `apis.myvsoncloud.com`
 
 - credentials are 3DES-encrypted at login (there is no proprietary socket protocol);
 - the session token is carried, re-encrypted, in a request header;
-- the feeder's realtime state (battery, low-food, firmware) is polled from `queryBleyHomepage`, and a manual feed is `updateBleyFeed`.
+- the feeder's realtime state (last feed time, battery, low-food, firmware) is polled from `queryBleyHomepage`, and a manual feed is `updateBleyFeed`. Timezone-free feed times are interpreted in Home Assistant's local timezone.
 
 No credentials or tokens ever leave your Home Assistant instance except toward the VSON cloud.
 

@@ -26,6 +26,7 @@ async def test_setup_and_unload_entry(hass, mock_client):
 
     # Feeder entities created across platforms.
     assert hass.states.get("sensor.reef_feeder_battery") is not None
+    assert hass.states.get("sensor.reef_feeder_last_feed_time") is not None
     assert hass.states.get("button.reef_feeder_feed_now") is not None
     assert hass.states.get("binary_sensor.reef_feeder_online") is not None
 

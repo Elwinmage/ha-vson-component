@@ -53,7 +53,8 @@
   "entity": {
     "sensor": {
       "battery": { "name": "Battery" },
-      "firmware": { "name": "Firmware" }
+      "firmware": { "name": "Firmware" },
+      "last_feed_time": { "name": "Last Feed Time" }
     },
     "binary_sensor": {
       "online": { "name": "Online" },
