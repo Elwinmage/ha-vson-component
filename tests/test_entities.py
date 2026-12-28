@@ -151,8 +151,8 @@ def test_device_info_without_data(coordinator):
 
     coordinator.data = None
     info = build_device_info(coordinator, "unknown")
-    assert info["name"] == "unknown"
-    assert info["model"] == "VSON device"
+    assert info.name == "unknown"
+    assert info.model == "VSON device"
 
 
 async def test_refresh_button_nudges_feeder(coordinator, mock_client):
