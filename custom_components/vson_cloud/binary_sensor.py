@@ -18,7 +18,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .compat import BinarySensorDeviceClass
 from .const import DOMAIN
 from .coordinator import VsonCoordinator
-from .devices import CAP_FOOD_LEVEL, CAP_ONLINE, VsonDevice
+from .devices import CAP_FOOD_LEVEL, CAP_ONLINE, CAP_TOP_OFF, VsonDevice
 from .entity import ReefRoleMixin, VsonEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -38,6 +38,15 @@ def _food_shortage(dev: VsonDevice) -> bool | None:
         return int(material) == 1
     except (TypeError, ValueError):
         return None
+
+
+def _top_off_flag(dev: VsonDevice, key: str) -> bool | None:
+    """Ignore stale pump/probe readings on an offline unit."""
+    if dev.is_online is not True:
+        return None
+    if key == "isWater" and dev.home_flag("isSensor") is not True:
+        return None
+    return dev.home_flag(key)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -62,6 +71,37 @@ BINARY_DESCRIPTIONS: tuple[VsonBinaryDescription, ...] = (
         device_class=BinarySensorDeviceClass.PROBLEM,
         icon="mdi:food-off",
         value_fn=_food_shortage,
+    ),
+    VsonBinaryDescription(
+        key="top_off_pump",
+        translation_key="top_off_pump",
+        capability=CAP_TOP_OFF,
+        device_class=BinarySensorDeviceClass.RUNNING,
+        icon="mdi:pump",
+        value_fn=lambda dev: _top_off_flag(dev, "isOpen"),
+    ),
+    VsonBinaryDescription(
+        key="level_probe",
+        translation_key="level_probe",
+        capability=CAP_TOP_OFF,
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda dev: _top_off_flag(dev, "isSensor"),
+    ),
+    VsonBinaryDescription(
+        key="water_warning",
+        translation_key="water_warning",
+        capability=CAP_TOP_OFF,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value_fn=lambda dev: _top_off_flag(dev, "isWater"),
+    ),
+    VsonBinaryDescription(
+        key="top_off_timeout",
+        translation_key="top_off_timeout",
+        capability=CAP_TOP_OFF,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        icon="mdi:timer-alert-outline",
+        value_fn=lambda dev: _top_off_flag(dev, "isTimeoutException"),
     ),
 )
 

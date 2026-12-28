@@ -16,7 +16,7 @@
 
 # Supported Languages: [<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/README.md) [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/fr/README.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/de/README.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/es/README.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/it/README.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/nl/README.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pl/README.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pt/README.pt.md)
 
-Control your VSON aquarium devices from Home Assistant through the VSON cloud API (`apis.myvsoncloud.com`). The WP8621 automatic fish feeder is fully supported; every other VSON device on your account is detected generically (online state + manual refresh), and new families are easy to add.
+Control your VSON aquarium devices from Home Assistant through the VSON cloud API (`apis.myvsoncloud.com`). The integration supports WP8621 fish feeders and monitors Wi-Fi automatic top-off units (type `86132`). Other devices on your account get an online sensor and a refresh button.
 
 > **Prefer no cloud?** The WP8621 feeder can instead be reflashed with local **ESPHome** firmware — same board, no chip swap, no cloud. Full procedure (UART first flash, then wireless updates), wiring and configuration: **[esphome/README.md](esphome/README.md)**.
 
@@ -110,9 +110,10 @@ All of them are documented together on the [ReefTech project page](https://elwin
 | Device | Model `type` | Entities |
 |---|---|---|
 | **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **Wi-Fi automatic top-off unit** | `86132` | Online, Top-off pump (running), Water level probe (connected), Water level warning, Top-off timeout, Refresh |
 | **Any other VSON device** | *detected* | Online, Refresh |
 
-The feeder is driven by the cloud's `Bley` endpoints. Other families are added in `custom_components/vson_cloud/devices.py` by declaring a new `DeviceFamily`; no change to the platforms is needed.
+The top-off unit uses `queryWaterflowersHomepage` for read-only monitoring. The pump sensor reports activity at the time of the poll, so a short run can fall between polls. The water level warning is a binary signal. It becomes unknown when the probe is disconnected. Automatic filling and pump control remain with the device and its app.
 
 ## How it works
 

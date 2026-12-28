@@ -31,6 +31,7 @@ from .const import (
     EP_BLEY_REFRESH,
     EP_BLEY_ROTATE,
     EP_HOME_PAGE,
+    EP_WATERFLOWERS_HOMEPAGE,
     HDR_APT,
     HDR_APV_DEFAULT,
     HDR_BH_PLAIN,
@@ -222,6 +223,11 @@ class VsonClient:
         return devices
 
     # ── WP8621 feeder (family "Bley") ─────────────────────────────────────────
+
+    async def waterflowers_home(self, mac: str) -> dict:
+        """Realtime state of a Wi-Fi automatic top-off unit."""
+        result = await self._post(SVC_AIR, EP_WATERFLOWERS_HOMEPAGE, {"mac": mac})
+        return result if isinstance(result, dict) else {}
 
     async def bley_home(self, mac: str) -> dict:
         """Realtime state of a WP8621 feeder (Device8621HomeDataBean)."""

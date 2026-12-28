@@ -85,6 +85,10 @@ TYPE_WP8621A = "86221"  # Constant.V1 — "Intelligent fish feeder (classic)"
 TYPE_WP8622 = "8622"  # Constant.U1
 TYPE_WP8623 = "8623"  # Constant.X1
 
+# Wi-Fi automatic top-off unit (Waterflowers).
+TYPE_WATERFLOWERS = "86132"
+EP_WATERFLOWERS_HOMEPAGE = "queryWaterflowersHomepage"  # field: mac
+
 # Manual-feed strategies.
 FEED_MODE_FEED_MAC = "feed_mac"  # updateBleyFeed(mac)
 FEED_MODE_ROTATE_ID = "rotate_id"  # queryBleyRotateUrl(id)

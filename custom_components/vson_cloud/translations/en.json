@@ -57,7 +57,11 @@
     },
     "binary_sensor": {
       "online": { "name": "Online" },
-      "food_shortage": { "name": "Food shortage" }
+      "food_shortage": { "name": "Food shortage" },
+      "top_off_pump": { "name": "Top-off pump" },
+      "level_probe": { "name": "Water level probe" },
+      "water_warning": { "name": "Water level warning" },
+      "top_off_timeout": { "name": "Top-off timeout" }
     },
     "button": {
       "feed": { "name": "Feed now" },

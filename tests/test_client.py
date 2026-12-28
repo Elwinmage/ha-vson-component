@@ -188,6 +188,16 @@ async def test_undecryptable_user_id_kept_raw(session):
     assert client.user_id == "abc"
 
 
+async def test_waterflowers_home(session):
+    client = _client(session, token="t")
+    session.queue({"retCode": "0", "result": {"equipmentState": "0"}})
+    assert await client.waterflowers_home("MAC") == {"equipmentState": "0"}
+    assert session.calls[-1]["url"].endswith("/api/air/queryWaterflowersHomepage")
+    assert session.calls[-1]["data"] == {"mac": "MAC"}
+    session.queue({"retCode": 0, "result": []})
+    assert await client.waterflowers_home("MAC") == {}
+
+
 async def test_bley_home_returns_dict_or_empty(session):
     client = _client(session, token="t")
     session.queue({"retCode": 0, "result": {"battery": 50}})

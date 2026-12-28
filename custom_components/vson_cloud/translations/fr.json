@@ -57,7 +57,11 @@
     },
     "binary_sensor": {
       "online": { "name": "En ligne" },
-      "food_shortage": { "name": "Manque de nourriture" }
+      "food_shortage": { "name": "Manque de nourriture" },
+      "top_off_pump": { "name": "Pompe de l’osmolateur" },
+      "level_probe": { "name": "Sonde de niveau d’eau" },
+      "water_warning": { "name": "Alerte de niveau d’eau" },
+      "top_off_timeout": { "name": "Durée maximale de remplissage dépassée" }
     },
     "button": {
       "feed": { "name": "Nourrir maintenant" },

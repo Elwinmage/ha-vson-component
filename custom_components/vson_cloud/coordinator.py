@@ -23,7 +23,7 @@ class VsonCoordinator(DataUpdateCoordinator[dict[str, VsonDevice]]):
 
     ``data`` is a dict keyed by device_id -> VsonDevice. Each poll fetches the
     account device list, then the realtime "home" payload for every device
-    whose family declares one (only the WP8621 feeder today).
+    whose family declares one.
     """
 
     def __init__(
