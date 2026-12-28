@@ -30,7 +30,14 @@ from .const import (
     EP_BLEY_INTERVAL,
     EP_BLEY_REFRESH,
     EP_BLEY_ROTATE,
+    EP_BLYW_EQUIPMENT,
+    EP_BLYW_FEED_IS_OPEN,
+    EP_BLYW_FEED_NOW,
+    EP_BLYW_HOMEPAGE,
     EP_HOME_PAGE,
+    EP_WATERFLOWERS_EQUIPMENT,
+    EP_WATERFLOWERS_HOMEPAGE,
+    EP_WATERFLOWERS_RECORDS,
     HDR_APT,
     HDR_APV_DEFAULT,
     HDR_BH_PLAIN,
@@ -220,6 +227,51 @@ class VsonClient:
         for home in homes:
             devices.extend((home or {}).get("equipmentList", []) or [])
         return devices
+
+    # ── Wi-Fi automatic top-off (family "Waterflowers") ────────────────────────
+
+    async def waterflowers_home(self, mac: str) -> dict:
+        """Realtime state of a Wi-Fi automatic top-off unit."""
+        result = await self._post(SVC_AIR, EP_WATERFLOWERS_HOMEPAGE, {"mac": mac})
+        return result if isinstance(result, dict) else {}
+
+    async def waterflowers_equipment(self, device_id: str) -> dict:
+        """Read the automatic mode and per-run time limit."""
+        result = await self._post(SVC_AIR, EP_WATERFLOWERS_EQUIPMENT, {"id": device_id})
+        return result if isinstance(result, dict) else {}
+
+    async def waterflowers_records(self, mac: str, page: int) -> dict:
+        """Read one page of completed top-offs, newest first."""
+        result = await self._post(
+            SVC_AIR, EP_WATERFLOWERS_RECORDS, {"mac": mac, "page": page}
+        )
+        return result if isinstance(result, dict) else {}
+
+    # ── WP8615 dual-port feeder (family "Blyw") ───────────────────────────────
+
+    async def blyw_home(self, mac: str) -> dict:
+        """Realtime state of a WP8615 feeder (Device8615HomeDataBean)."""
+        result = await self._post(SVC_AIR, EP_BLYW_HOMEPAGE, {"mac": mac})
+        return result if isinstance(result, dict) else {}
+
+    async def blyw_equipment(self, device_id: str) -> dict:
+        """Settings of a WP8615 feeder, including both schedule switches."""
+        result = await self._post(SVC_AIR, EP_BLYW_EQUIPMENT, {"id": device_id})
+        return result if isinstance(result, dict) else {}
+
+    async def blyw_feed_now(self, mac: str, port: str) -> Any:
+        """Dispense one portion from one port (const.BLYW_PORT_*)."""
+        return await self._post(SVC_AIR, EP_BLYW_FEED_NOW, {"mac": mac, "type": port})
+
+    async def blyw_set_schedule_enabled(
+        self, device_id: str, port: str, enabled: bool
+    ) -> Any:
+        """Enable or disable the scheduled feeding of one port."""
+        return await self._post(
+            SVC_AIR,
+            EP_BLYW_FEED_IS_OPEN,
+            {"id": device_id, "isOpen": "1" if enabled else "0", "type": port},
+        )
 
     # ── WP8621 feeder (family "Bley") ─────────────────────────────────────────
 

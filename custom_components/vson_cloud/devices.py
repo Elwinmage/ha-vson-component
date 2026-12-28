@@ -9,11 +9,8 @@ to a :class:`DeviceFamily` that declares:
   - which capabilities (and therefore which entities) the family exposes,
   - how to fetch the family's realtime "home" payload, if any.
 
-Only the WP8621 auto-feeder is fully mapped today. Every other VSON device
-still appears in Home Assistant through the :data:`GENERIC_FAMILY` fallback,
-which exposes its online state and a refresh button from the device-list entry
-alone — so the integration is useful for the whole brand, and new families are
-added here without touching the platforms.
+Unmapped devices still appear through the :data:`GENERIC_FAMILY` fallback,
+which exposes online state and a refresh button from the device list alone.
 """
 
 from __future__ import annotations
@@ -23,9 +20,12 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from .client import VsonApiError, VsonConnectionError
 from .const import (
     FEED_MODE_FEED_MAC,
     MANUFACTURER,
+    TYPE_WATERFLOWERS,
+    TYPE_WP8615,
     TYPE_WP8621,
     TYPE_WP8621_ALT,
     TYPE_WP8621A,
@@ -46,6 +46,8 @@ CAP_FEED = "feed"  # feeder: "feed now" button
 CAP_SCHEDULE = "schedule"  # feeder: scheduled-feeding switch
 CAP_BATTERY = "battery"  # feeder: battery sensor
 CAP_FOOD_LEVEL = "food_level"  # feeder: food-shortage binary sensor
+CAP_TOP_OFF = "top_off"  # pump, probe and warnings
+CAP_DUAL_FEED = "dual_feed"  # dual-port feeder: feed, schedule, last feed per port
 CAP_FIRMWARE = "firmware"  # firmware-version diagnostic sensor
 CAP_LAST_FEED_TIME = "last_feed_time"  # feeder: last feeding timestamp
 
@@ -61,6 +63,32 @@ async def _fetch_bley_home(client: VsonClient, device: dict) -> dict:
     if not mac:
         return {}
     return await client.bley_home(mac)
+
+
+async def _fetch_blyw_home(client: VsonClient, device: dict) -> dict:
+    """WP8615: merge the realtime data with the per-port schedule switches."""
+    mac = device.get("mac")
+    if not mac:
+        return {}
+    home = await client.blyw_home(mac)
+    device_id = device.get("id")
+    if not device_id:
+        return home
+    try:
+        settings = await client.blyw_equipment(device_id)
+    except (VsonApiError, VsonConnectionError) as exc:
+        # Keep the live state: only the schedule switches become unknown.
+        _LOGGER.debug("Schedule settings unavailable for %s: %s", device_id, exc)
+        return home
+    return {**{key: settings.get(key) for key in ("lIsOpen", "rIsOpen")}, **home}
+
+
+async def _fetch_waterflowers_home(client: VsonClient, device: dict) -> dict:
+    """Fetch the top-off unit's live readings by MAC."""
+    mac = device.get("mac")
+    if not mac:
+        return {}
+    return await client.waterflowers_home(mac)
 
 
 @dataclass(frozen=True)
@@ -115,6 +143,24 @@ WP8621A_FAMILY = DeviceFamily(
     feed_mode=FEED_MODE_FEED_MAC,
 )
 
+# ── WP8615 dual-port feeder ───────────────────────────────────────────────────
+# No battery capability: the cloud reports a constant 3, even on USB power.
+WP8615_FAMILY = DeviceFamily(
+    key="wp8615",
+    model="WP8615",
+    type_codes=frozenset({TYPE_WP8615}),
+    capabilities=frozenset({CAP_ONLINE, CAP_REFRESH, CAP_DUAL_FEED, CAP_FIRMWARE}),
+    fetch_home=_fetch_blyw_home,
+)
+
+WATERFLOWERS_FAMILY = DeviceFamily(
+    key="waterflowers",
+    model="Wi-Fi Auto Top Off",
+    type_codes=frozenset({TYPE_WATERFLOWERS}),
+    capabilities=frozenset({CAP_ONLINE, CAP_REFRESH, CAP_TOP_OFF}),
+    fetch_home=_fetch_waterflowers_home,
+)
+
 # ── Generic fallback for any other VSON device ────────────────────────────────
 # Exposes only what the device-list entry already provides: online state and a
 # manual refresh. Enough for a device to show up and be monitored.
@@ -126,7 +172,12 @@ GENERIC_FAMILY = DeviceFamily(
 )
 
 # Registry of fully-mapped families. Add new DeviceFamily entries here.
-FAMILIES: tuple[DeviceFamily, ...] = (WP8621_FAMILY, WP8621A_FAMILY)
+FAMILIES: tuple[DeviceFamily, ...] = (
+    WP8621_FAMILY,
+    WP8621A_FAMILY,
+    WP8615_FAMILY,
+    WATERFLOWERS_FAMILY,
+)
 
 _BY_TYPE: dict[str, DeviceFamily] = {
     code: fam for fam in FAMILIES for code in fam.type_codes
@@ -144,6 +195,7 @@ class VsonDevice:
 
     raw: dict = field(default_factory=dict)
     home: dict = field(default_factory=dict)
+    top_off: dict = field(default_factory=dict)
 
     @property
     def device_id(self) -> str:
@@ -165,6 +217,10 @@ class VsonDevice:
     def family(self) -> DeviceFamily:
         return resolve_family(self.type_code)
 
+    def home_flag(self, key: str) -> bool | None:
+        """Read a binary flag only from the current realtime response."""
+        return {"0": False, "1": True}.get(str(self.home.get(key)))
+
     @property
     def is_online(self) -> bool | None:
         """Tri-state online flag.
@@ -175,6 +231,11 @@ class VsonDevice:
         fallback for devices without home data. None means unknown. Note that
         availability does not depend on this (see entity.py).
         """
+        if self.family.has(CAP_TOP_OFF):
+            # The device list can report onoff=0 while a top-off unit is
+            # online. Never infer connectivity from it after a failed poll.
+            offline = self.home_flag("equipmentState")
+            return None if offline is None else not offline
         state = self.home.get("equipmentState")
         if state is not None:
             try:

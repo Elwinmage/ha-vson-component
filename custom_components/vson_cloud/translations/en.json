@@ -52,20 +52,55 @@
   },
   "entity": {
     "sensor": {
+      "last_end": { "name": "Last top-off" },
+      "duration": { "name": "Last top-off duration" },
+      "today_count": { "name": "Top-offs today" },
+      "today_seconds": { "name": "Top-off time today" },
+      "limit": { "name": "Top-off time limit" },
+      "power": { "name": "Pump power setting" },
+      "quality": { "name": "Water quality indicator" },
+      "last_seen": { "name": "Last confirmed online" },
       "battery": { "name": "Battery" },
       "firmware": { "name": "Firmware" },
-      "last_feed_time": { "name": "Last Feed Time" }
+      "last_feed_time": { "name": "Last feed time" },
+      "last_feed_time_left": { "name": "Last feed time left" },
+      "last_feed_time_right": { "name": "Last feed time right" }
     },
     "binary_sensor": {
+      "auto": { "name": "Automatic top-off" },
+      "limited": { "name": "Time limit enabled" },
+      "status_ok": { "name": "Live data available" },
+      "history_ok": { "name": "Top-off records available" },
       "online": { "name": "Online" },
-      "food_shortage": { "name": "Food shortage" }
+      "food_shortage": { "name": "Food shortage" },
+      "top_off_pump": { "name": "Top-off pump" },
+      "level_probe": { "name": "Water level probe" },
+      "water_warning": { "name": "Water level warning" },
+      "top_off_timeout": { "name": "Top-off timeout" }
+    },
+    "event": {
+      "top_off": {
+        "name": "Top-off activity",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "refill": "Top-off completed",
+              "gap": "Incomplete top-off history"
+            }
+          }
+        }
+      }
     },
     "button": {
       "feed": { "name": "Feed now" },
+      "feed_left": { "name": "Feed left" },
+      "feed_right": { "name": "Feed right" },
       "refresh": { "name": "Refresh" }
     },
     "switch": {
-      "schedule": { "name": "Scheduled feeding" }
+      "schedule": { "name": "Scheduled feeding" },
+      "schedule_left": { "name": "Scheduled feeding left" },
+      "schedule_right": { "name": "Scheduled feeding right" }
     }
   },
   "issues": {

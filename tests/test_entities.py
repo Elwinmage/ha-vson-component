@@ -30,10 +30,11 @@ def test_firmware_sensor_value(coordinator):
     sensor = VsonSensor(coordinator, MOCK_DID, _desc(SENSOR_DESCRIPTIONS, "firmware"))
     assert sensor.native_value == "1.0.3"
 
+
 def test_last_feed_time_local_and_updates(coordinator, monkeypatch):
     from datetime import datetime
     from zoneinfo import ZoneInfo
-    
+
     from homeassistant.components.sensor import SensorDeviceClass
     from homeassistant.util import dt as dt_util
 
@@ -45,6 +46,7 @@ def test_last_feed_time_local_and_updates(coordinator, monkeypatch):
         )
         assert sensor.device_class == SensorDeviceClass.TIMESTAMP
         assert sensor.native_value == datetime(2026, 11, 12, 8, tzinfo=local_tz)
+
 
 async def test_battery_sensor_skipped_when_absent(hass, mock_client):
     """A mains-powered feeder (no 'battery' field) gets no battery sensor."""
@@ -221,6 +223,7 @@ async def test_platforms_skip_unsupported_capabilities(hass, coordinator):
 
 @pytest.mark.parametrize("value", ["n/a", "2026-02-31 08:00:00", 123])
 def test_last_feed_time_invalid(coordinator, caplog, value):
+    caplog.set_level("DEBUG")
     coordinator.data[MOCK_DID].home["time"] = value
     sensor = VsonSensor(
         coordinator, MOCK_DID, _desc(SENSOR_DESCRIPTIONS, "last_feed_time")

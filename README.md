@@ -16,7 +16,7 @@
 
 # Supported Languages: [<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/README.md) [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/fr/README.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/de/README.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/es/README.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/it/README.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/nl/README.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pl/README.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pt/README.pt.md)
 
-Control your VSON aquarium devices from Home Assistant through the VSON cloud API (`apis.myvsoncloud.com`). The WP8621 automatic fish feeder is fully supported; every other VSON device on your account is detected generically (online state + manual refresh), and new families are easy to add.
+Control your VSON aquarium devices from Home Assistant through the VSON cloud API (`apis.myvsoncloud.com`). The integration supports WP8621 and WP8615 fish feeders and monitors Wi-Fi automatic top-off units (type `86132`). Other devices on your account get an online sensor and a refresh button.
 
 > **Prefer no cloud?** The WP8621 feeder can instead be reflashed with local **ESPHome** firmware — same board, no chip swap, no cloud. Full procedure (UART first flash, then wireless updates), wiring and configuration: **[esphome/README.md](esphome/README.md)**.
 
@@ -109,10 +109,50 @@ All of them are documented together on the [ReefTech project page](https://elwin
 
 | Device | Model `type` | Entities |
 |---|---|---|
-| **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last Feed Time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **WP8615 dual-port fish feeder** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| **Wi-Fi automatic top-off unit** | `86132` | Online, pump, probe, warnings, automatic mode, time limit, top-off records and events, diagnostics, Refresh |
 | **Any other VSON device** | *detected* | Online, Refresh |
 
-The feeder is driven by the cloud's `Bley` endpoints. Other families are added in `custom_components/vson_cloud/devices.py` by declaring a new `DeviceFamily`; no change to the platforms is needed.
+The WP8621 is driven by the cloud's `Bley` endpoints, the WP8615 by the `Blyw` ones and the top-off unit by the `Waterflowers` ones. Other families are added in `custom_components/vson_cloud/devices.py` by declaring a new `DeviceFamily`.
+
+### Wi-Fi automatic top-off (86132)
+
+Automatic filling and pump control stay with the device and its app. Home Assistant reads three endpoints using the existing VSON session.
+
+- **Live state** (`queryWaterflowersHomepage`) includes pump activity, probe connection, water level warning, timeout, pump power setting and the vendor's water quality indicator. The warning is a binary signal and becomes unknown when the probe is disconnected. Only the device's timeout flag raises the timeout sensor. Enable the optional Last confirmed online diagnostic for a timestamp on every successful online poll.
+- **Settings** (`queryWaterflowersEquipment`) report automatic mode, the time limit and whether it is enabled. The integration checks these about every ten minutes.
+- **Completed runs** (`queryWaterflowersRecords`) include short runs that finish between live polls. The integration checks roughly every 90 seconds and on a transition from running to stopped, subject to the configured poll interval. Last top-off includes up to ten recent records in `recent_records`. Other sensors show the latest duration, today's count and total seconds. VSON supplies times without offsets, so set Home Assistant to the same time zone as the device.
+
+The Top-off activity event entity uses the first successful read as a baseline. It then emits a `refill` event per new completion, oldest first, with `start`, `end` and `seconds` attributes. HA restores the last processed completion time after restart. A `gap` event indicates older runs may be missing. Reads are bounded to four pages. If today's history is incomplete, daily totals become unknown. Live data and record availability have separate diagnostics. HA Recorder keeps entity history.
+
+<details>
+<summary>Optional Home Assistant timeout and recovery notifications</summary>
+
+Replace the example entity ID with your Top-off timeout sensor. The automation waits for an explicit clear, including through temporary unknown or unavailable states. Reloading automations or restarting HA cancels an active wait. For other warnings, use separate notification IDs.
+
+```yaml
+automation:
+  - alias: Tank top-off timeout
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tank_top_off_timeout
+        to: "on"
+    actions:
+      - action: persistent_notification.create
+        data:
+          notification_id: tank_top_off_timeout
+          message: "The top-off unit reported a timeout. Check the tank."
+      - wait_template: "{{ is_state('binary_sensor.tank_top_off_timeout', 'off') }}"
+      - action: persistent_notification.create
+        data:
+          notification_id: tank_top_off_timeout
+          message: "The top-off unit cleared its timeout flag."
+```
+
+</details>
 
 ## How it works
 
@@ -120,7 +160,7 @@ Everything goes through plain HTTPS POST requests against `apis.myvsoncloud.com`
 
 - credentials are 3DES-encrypted at login (there is no proprietary socket protocol);
 - the session token is carried, re-encrypted, in a request header;
-- the feeder's realtime state (last feed time, battery, low-food, firmware) is polled from `queryBleyHomepage`, and a manual feed is `updateBleyFeed`. Timezone-free feed times are interpreted in Home Assistant's local timezone.
+- the feeder's realtime state (last feed time, battery, low-food, firmware) is polled from `queryBleyHomepage`, and a manual feed is `updateBleyFeed`. Feed times come without a time zone: they are read in Home Assistant's own zone for the WP8621, and in China time (UTC+8) for the WP8615.
 
 No credentials or tokens ever leave your Home Assistant instance except toward the VSON cloud.
 

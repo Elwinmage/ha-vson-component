@@ -29,6 +29,7 @@ STRINGS_FILE = os.path.join(BASE_PATH, "strings.json")
 PLATFORM_FILES = {
     "binary_sensor.py": "binary_sensor",
     "button.py": "button",
+    "event.py": "event",
     "number.py": "number",
     "select.py": "select",
     "sensor.py": "sensor",
@@ -54,9 +55,10 @@ def literal_translation_keys(path: str) -> set[str]:
         # _attr_translation_key = "..." assignment
         if isinstance(node, ast.Assign):
             for target in node.targets:
+                # Both self._attr_... (Attribute) and class-level _attr_... (Name)
+                name = getattr(target, "attr", getattr(target, "id", None))
                 if (
-                    isinstance(target, ast.Attribute)
-                    and target.attr == "_attr_translation_key"
+                    name == "_attr_translation_key"
                     and isinstance(node.value, ast.Constant)
                     and isinstance(node.value.value, str)
                 ):

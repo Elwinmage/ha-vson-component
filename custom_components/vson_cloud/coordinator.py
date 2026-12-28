@@ -12,8 +12,9 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .client import VsonApiError, VsonAuthError, VsonClient, VsonConnectionError
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, FEED_MODE_ROTATE_ID
-from .devices import GENERIC_FAMILY, VsonDevice
+from .devices import CAP_TOP_OFF, GENERIC_FAMILY, VsonDevice
 from .repairs import async_reconcile_unknown_devices
+from .waterflowers import TopOff
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -23,7 +24,7 @@ class VsonCoordinator(DataUpdateCoordinator[dict[str, VsonDevice]]):
 
     ``data`` is a dict keyed by device_id -> VsonDevice. Each poll fetches the
     account device list, then the realtime "home" payload for every device
-    whose family declares one (only the WP8621 feeder today).
+    whose family declares one.
     """
 
     def __init__(
@@ -35,6 +36,7 @@ class VsonCoordinator(DataUpdateCoordinator[dict[str, VsonDevice]]):
         on_token_refresh: Callable[[], None] | None = None,
     ) -> None:
         self._client = client
+        self._top_off: dict[str, TopOff] = {}
         self.entry_id = entry_id
         # Called after a successful re-login so the new token can be persisted.
         self._on_token_refresh = on_token_refresh
@@ -97,7 +99,7 @@ class VsonCoordinator(DataUpdateCoordinator[dict[str, VsonDevice]]):
             family = device.family
             try:
                 device.home = await family.fetch_home(self._client, raw)
-            except (VsonConnectionError, VsonApiError) as exc:
+            except (VsonConnectionError, VsonApiError, VsonAuthError) as exc:
                 # Keep a single misbehaving device from failing the whole poll:
                 # its entities simply stay on their previous/unknown state.
                 _LOGGER.warning(
@@ -105,6 +107,12 @@ class VsonCoordinator(DataUpdateCoordinator[dict[str, VsonDevice]]):
                     device.name,
                     device.device_id,
                     exc,
+                )
+            if family.has(CAP_TOP_OFF):
+                if device.device_id not in self._top_off:
+                    self._top_off[device.device_id] = TopOff()
+                device.top_off = await self._top_off[device.device_id].poll(
+                    self._client, device
                 )
             result[device.device_id] = device
             _LOGGER.debug(
@@ -144,4 +152,20 @@ class VsonCoordinator(DataUpdateCoordinator[dict[str, VsonDevice]]):
     async def async_set_schedule(self, device_id: str, enabled: bool) -> None:
         """Enable/disable scheduled feeding on a WP8621, then refresh."""
         await self._client.bley_set_schedule_enabled(device_id, enabled)
+        await self.async_request_refresh()
+
+    async def async_feed_port(self, device_id: str, port: str) -> None:
+        """Trigger a manual feed on one port of a WP8615, then refresh."""
+        device = (self.data or {}).get(device_id)
+        if device is None or not device.mac:
+            _LOGGER.warning("Cannot feed %s: device or mac unknown", device_id)
+            return
+        await self._client.blyw_feed_now(device.mac, port)
+        await self.async_request_refresh()
+
+    async def async_set_port_schedule(
+        self, device_id: str, port: str, enabled: bool
+    ) -> None:
+        """Enable/disable scheduled feeding on one WP8615 port, then refresh."""
+        await self._client.blyw_set_schedule_enabled(device_id, port, enabled)
         await self.async_request_refresh()

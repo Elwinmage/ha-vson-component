@@ -53,9 +53,9 @@ jobs:
 
           # Pour la beta, on installe la version pre-release du framework de test
           if [[ "${{ matrix.ha-version }}" == "beta" ]]; then
-            pip install --pre "pytest-homeassistant>=2026.12.0" "habluetooth<10"
+            pip install --pre "pytest-homeassistant>=2026.12.0" "habluetooth<10" pytest-cov
           else
-            pip install "pytest-homeassistant>=2026.12.0" "habluetooth<10"
+            pip install "pytest-homeassistant>=2026.12.0" "habluetooth<10" pytest-cov
           fi
 
           # Installation des dépendances du manifest

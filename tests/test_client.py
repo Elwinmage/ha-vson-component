@@ -188,6 +188,16 @@ async def test_undecryptable_user_id_kept_raw(session):
     assert client.user_id == "abc"
 
 
+async def test_waterflowers_home(session):
+    client = _client(session, token="t")
+    session.queue({"retCode": "0", "result": {"equipmentState": "0"}})
+    assert await client.waterflowers_home("MAC") == {"equipmentState": "0"}
+    assert session.calls[-1]["url"].endswith("/api/air/queryWaterflowersHomepage")
+    assert session.calls[-1]["data"] == {"mac": "MAC"}
+    session.queue({"retCode": 0, "result": []})
+    assert await client.waterflowers_home("MAC") == {}
+
+
 async def test_bley_home_returns_dict_or_empty(session):
     client = _client(session, token="t")
     session.queue({"retCode": 0, "result": {"battery": 50}})
@@ -243,3 +253,17 @@ async def test_timeout_raises_connection_error():
     client = VsonClient(_TimeoutSession(), "test@example.com", "secret", token="t")
     with pytest.raises(VsonConnectionError):
         await client.get_devices()
+
+
+async def test_waterflowers_reads(session):
+    client = _client(session, token="t")
+    session.queue({"retCode": 0, "result": {"isPump": 1}})
+    assert await client.waterflowers_equipment("UNIT") == {"isPump": 1}
+    assert session.calls[-1]["url"].endswith("/api/air/queryWaterflowersEquipment")
+    assert session.calls[-1]["data"] == {"id": "UNIT"}
+    session.queue({"retCode": 0, "result": {"recordsList": []}})
+    assert await client.waterflowers_records("MAC", 2) == {"recordsList": []}
+    assert session.calls[-1]["url"].endswith("/api/air/queryWaterflowersRecords")
+    assert session.calls[-1]["data"] == {"mac": "MAC", "page": "2"}
+    session.queue({"retCode": 0, "result": None})
+    assert await client.waterflowers_records("MAC", 1) == {}

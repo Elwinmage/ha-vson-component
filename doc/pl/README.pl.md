@@ -16,7 +16,7 @@
 
 # Supported Languages: [<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/README.md) [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/fr/README.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/de/README.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/es/README.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/it/README.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/nl/README.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pl/README.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pt/README.pt.md)
 
-Steruj swoimi urządzeniami akwarystycznymi VSON z Home Assistant przez chmurowe API VSON (`apis.myvsoncloud.com`). Automatyczny karmnik WP8621 jest w pełni obsługiwany; każde inne urządzenie VSON na Twoim koncie jest wykrywane ogólnie (stan online + ręczne odświeżanie), a nowe rodziny łatwo dodać.
+Steruj swoimi urządzeniami akwarystycznymi VSON z Home Assistant przez chmurowe API VSON (`apis.myvsoncloud.com`). Karmniki WP8621 i WP8615 są obsługiwane, a automatyczna dolewka Wi-Fi (typ `86132`) jest monitorowana tylko do odczytu; każde inne urządzenie VSON na Twoim koncie jest wykrywane ogólnie (stan online + ręczne odświeżanie), a nowe rodziny łatwo dodać.
 
 > **Wolisz bez chmury?** Karmnik WP8621 można zamiast tego przeflashować lokalnym firmware **ESPHome** — ta sama płytka, bez wymiany układu, bez chmury. Pełna procedura (pierwszy flash przez UART, potem aktualizacje bezprzewodowe), okablowanie i konfiguracja: **[esphome/README.md](../../esphome/README.md)**.
 
@@ -111,10 +111,14 @@ Wszystkie są udokumentowane razem na [stronie projektu ReefTech](https://elwinm
 
 | Urządzenie | `type` modelu | Encje |
 |---|---|---|
-| **Automatyczny karmnik WP8621** (warianty N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **Automatyczny karmnik WP8621** (warianty N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **Podwójny karmnik WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| **Automatyczna dolewka Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
 | **Każde inne urządzenie VSON** | *wykryty* | Online, Refresh |
 
 Karmnikiem sterują chmurowe endpointy `Bley`. Inne rodziny dodaje się w `custom_components/vson_cloud/devices.py`, deklarując nową `DeviceFamily`; platformy nie wymagają żadnych zmian.
+
+WP8615 korzysta z endpointów `Blyw`, a dolewka z endpointów `Waterflowers` (tylko odczyt). Godziny przychodzą bez strefy czasowej: są odczytywane w strefie Home Assistant, a dla WP8615 w czasie chińskim (UTC+8). Szczegóły dolewki: [angielskie README](../../README.md#wi-fi-automatic-top-off-86132).
 
 ## Jak to działa
 

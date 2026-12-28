@@ -16,7 +16,7 @@
 
 # Supported Languages: [<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/README.md) [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/fr/README.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/de/README.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/es/README.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/it/README.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/nl/README.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pl/README.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pt/README.pt.md)
 
-Controle sus dispositivos de acuario VSON desde Home Assistant a través de la API cloud de VSON (`apis.myvsoncloud.com`). El comedero automático WP8621 está totalmente soportado; cualquier otro dispositivo VSON de su cuenta se detecta de forma genérica (estado en línea + actualización manual), y es fácil añadir nuevas familias.
+Controle sus dispositivos de acuario VSON desde Home Assistant a través de la API cloud de VSON (`apis.myvsoncloud.com`). Los comederos WP8621 y WP8615 están soportados y el rellenador Wi-Fi (tipo `86132`) se supervisa en solo lectura; cualquier otro dispositivo VSON de su cuenta se detecta de forma genérica (estado en línea + actualización manual), y es fácil añadir nuevas familias.
 
 > **¿Prefiere prescindir de la nube?** El comedero WP8621 puede reflashearse con un firmware **ESPHome** local — misma placa, sin cambiar el chip, sin nube. Procedimiento completo (primer flasheo por UART, luego actualizaciones inalámbricas), cableado y configuración: **[esphome/README.md](../../esphome/README.md)**.
 
@@ -111,10 +111,14 @@ Todos están documentados juntos en la [página del proyecto ReefTech](https://e
 
 | Dispositivo | `type` del modelo | Entidades |
 |---|---|---|
-| **Comedero automático WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **Comedero automático WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **Comedero doble WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| **Rellenador automático Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
 | **Cualquier otro dispositivo VSON** | *detectado* | Online, Refresh |
 
 El comedero se controla mediante los endpoints `Bley` de la nube. Otras familias se añaden en `custom_components/vson_cloud/devices.py` declarando una nueva `DeviceFamily`; no hace falta ningún cambio en las plataformas.
+
+El WP8615 usa los endpoints `Blyw` y el rellenador los endpoints `Waterflowers`, en solo lectura. Las horas llegan sin zona horaria: se leen en la de Home Assistant, salvo en el WP8615 (hora de China, UTC+8). Detalles del rellenador: [README en inglés](../../README.md#wi-fi-automatic-top-off-86132).
 
 ## Cómo funciona
 

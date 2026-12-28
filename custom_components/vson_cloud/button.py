@@ -10,9 +10,9 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import BLYW_PORT_LEFT, BLYW_PORT_RIGHT, DOMAIN
 from .coordinator import VsonCoordinator
-from .devices import CAP_FEED, CAP_REFRESH
+from .devices import CAP_DUAL_FEED, CAP_FEED, CAP_REFRESH
 from .entity import ReefRoleMixin, VsonEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -22,6 +22,19 @@ FEED_DESCRIPTION = ButtonEntityDescription(
     translation_key="feed",
     icon="mdi:fish",
 )
+# WP8615: one button per port, keyed by the port code sent to the cloud.
+PORT_FEED_DESCRIPTIONS = {
+    BLYW_PORT_LEFT: ButtonEntityDescription(
+        key="feed_left",
+        translation_key="feed_left",
+        icon="mdi:fish",
+    ),
+    BLYW_PORT_RIGHT: ButtonEntityDescription(
+        key="feed_right",
+        translation_key="feed_right",
+        icon="mdi:fish",
+    ),
+}
 REFRESH_DESCRIPTION = ButtonEntityDescription(
     key="refresh",
     translation_key="refresh",
@@ -40,6 +53,11 @@ async def async_setup_entry(
     for device_id, device in (coordinator.data or {}).items():
         if device.family.has(CAP_FEED):
             entities.append(VsonFeedButton(coordinator, device_id, FEED_DESCRIPTION))
+        if device.family.has(CAP_DUAL_FEED):
+            entities.extend(
+                VsonPortFeedButton(coordinator, device_id, description, port)
+                for port, description in PORT_FEED_DESCRIPTIONS.items()
+            )
         if device.family.has(CAP_REFRESH):
             entities.append(
                 VsonRefreshButton(coordinator, device_id, REFRESH_DESCRIPTION)
@@ -62,6 +80,23 @@ class VsonFeedButton(ReefRoleMixin, VsonEntity, ButtonEntity):  # type: ignore[m
     async def async_press(self) -> None:
         _LOGGER.debug("Manual feed requested for %s", self._device_id)
         await self.coordinator.async_feed_now(self._device_id)
+
+
+class VsonPortFeedButton(VsonFeedButton):
+    """Dispense one manual portion from one port of a WP8615 feeder."""
+
+    def __init__(
+        self,
+        coordinator: VsonCoordinator,
+        device_id: str,
+        description: ButtonEntityDescription,
+        port: str,
+    ) -> None:
+        super().__init__(coordinator, device_id, description)
+        self._port = port
+
+    async def async_press(self) -> None:
+        await self.coordinator.async_feed_port(self._device_id, self._port)
 
 
 class VsonRefreshButton(VsonEntity, ButtonEntity):  # type: ignore[misc]

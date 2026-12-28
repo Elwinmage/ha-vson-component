@@ -16,7 +16,7 @@
 
 # Supported Languages: [<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/README.md) [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/fr/README.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/de/README.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/es/README.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/it/README.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/nl/README.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pl/README.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pt/README.pt.md)
 
-Steuern Sie Ihre VSON-Aquariengeräte aus Home Assistant über die VSON-Cloud-API (`apis.myvsoncloud.com`). Der Futterautomat WP8621 wird vollständig unterstützt; jedes andere VSON-Gerät Ihres Kontos wird generisch erkannt (Online-Status + manuelle Aktualisierung), und neue Familien lassen sich leicht hinzufügen.
+Steuern Sie Ihre VSON-Aquariengeräte aus Home Assistant über die VSON-Cloud-API (`apis.myvsoncloud.com`). Die Futterautomaten WP8621 und WP8615 werden unterstützt, die WLAN-Nachfüllanlage (Typ `86132`) wird rein lesend überwacht; jedes andere VSON-Gerät Ihres Kontos wird generisch erkannt (Online-Status + manuelle Aktualisierung), und neue Familien lassen sich leicht hinzufügen.
 
 > **Lieber ohne Cloud?** Der Futterautomat WP8621 lässt sich stattdessen mit einer lokalen **ESPHome**-Firmware neu flashen — gleiche Platine, kein Chiptausch, keine Cloud. Vollständige Anleitung (erster Flash über UART, danach drahtlose Updates), Verdrahtung und Konfiguration: **[esphome/README.md](../../esphome/README.md)**.
 
@@ -111,10 +111,14 @@ Alle zusammen sind auf der [ReefTech-Projektseite](https://elwinmage.github.io/r
 
 | Gerät | Modell-`type` | Entitäten |
 |---|---|---|
-| **Futterautomat WP8621** (Varianten N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **Futterautomat WP8621** (Varianten N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| **Doppel-Futterautomat WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| **Automatische WLAN-Nachfüllanlage** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
 | **Jedes andere VSON-Gerät** | *erkannt* | Online, Refresh |
 
 Der Futterautomat wird über die `Bley`-Endpunkte der Cloud angesteuert. Weitere Familien werden in `custom_components/vson_cloud/devices.py` hinzugefügt, indem eine neue `DeviceFamily` deklariert wird; an den Plattformen muss nichts geändert werden.
+
+Der WP8615 nutzt die `Blyw`-Endpunkte, die Nachfüllanlage die `Waterflowers`-Endpunkte (nur lesend). Zeiten kommen ohne Zeitzone: Sie werden in der Zeitzone von Home Assistant gelesen, beim WP8615 in chinesischer Zeit (UTC+8). Details zur Nachfüllanlage: [englisches README](../../README.md#wi-fi-automatic-top-off-86132).
 
 ## Funktionsweise
 

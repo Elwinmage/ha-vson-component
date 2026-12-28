@@ -16,7 +16,7 @@
 
 # Supported Languages: [<img src="https://flagicons.lipis.dev/flags/4x3/gb.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/README.md) [<img src="https://flagicons.lipis.dev/flags/4x3/fr.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/fr/README.fr.md) [<img src="https://flagicons.lipis.dev/flags/4x3/de.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/de/README.de.md) [<img src="https://flagicons.lipis.dev/flags/4x3/es.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/es/README.es.md) [<img src="https://flagicons.lipis.dev/flags/4x3/it.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/it/README.it.md) [<img src="https://flagicons.lipis.dev/flags/4x3/nl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/nl/README.nl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pl.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pl/README.pl.md) [<img src="https://flagicons.lipis.dev/flags/4x3/pt.svg" width="5%"/>](https://github.com/Elwinmage/ha-vson-component/blob/main/doc/pt/README.pt.md)
 
-Pilotez vos appareils aquariophiles VSON depuis Home Assistant via l'API cloud VSON (`apis.myvsoncloud.com`). Le distributeur automatique de nourriture WP8621 est entièrement pris en charge ; tout autre appareil VSON de votre compte est détecté de façon générique (état en ligne + rafraîchissement manuel), et de nouvelles familles s'ajoutent facilement.
+Pilotez vos appareils aquariophiles VSON depuis Home Assistant via l'API cloud VSON (`apis.myvsoncloud.com`). Les distributeurs de nourriture WP8621 et WP8615 sont pris en charge, et l'osmolateur Wi-Fi (type `86132`) est suivi en lecture seule ; tout autre appareil VSON de votre compte est détecté de façon générique (état en ligne + rafraîchissement manuel), et de nouvelles familles s'ajoutent facilement.
 
 > **Vous préférez sans cloud ?** Le distributeur WP8621 peut à la place être reflashé avec un firmware **ESPHome** local — même carte, pas de changement de puce, pas de cloud. Procédure complète (premier flash par UART, puis mises à jour sans fil), câblage et configuration : **[esphome/README.md](../../esphome/README.md)**.
 
@@ -109,10 +109,14 @@ L'ensemble est documenté sur la [page du projet ReefTech](https://elwinmage.git
 
 | Appareil | `type` du modèle | Entités |
 |---|---|---|
-| **Distributeur automatique WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Nourrir maintenant (bouton), Batterie (%), Micrologiciel, Manque de nourriture (problème), En ligne, Distribution programmée (interrupteur), Rafraîchir |
+| **Distributeur automatique WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Nourrir maintenant (bouton), Dernière distribution, Batterie (%), Micrologiciel, Manque de nourriture (problème), En ligne, Distribution programmée (interrupteur), Rafraîchir |
+| **Distributeur double WP8615** | `8615` | Nourrir à gauche / à droite (boutons), Dernière distribution gauche / droite, Distribution programmée gauche / droite (interrupteurs), Micrologiciel, En ligne, Rafraîchir |
+| **Osmolateur automatique Wi-Fi** | `86132` | Pompe, sonde, alertes de niveau d'eau et de dépassement de temps, mode automatique, limite de temps, historique et événements de remplissage, En ligne, Rafraîchir |
 | **Tout autre appareil VSON** | *détecté* | En ligne, Rafraîchir |
 
 Le distributeur est piloté par les endpoints `Bley` du cloud. On ajoute d'autres familles dans `custom_components/vson_cloud/devices.py` en déclarant une nouvelle `DeviceFamily` ; aucune modification des plateformes n'est nécessaire.
+
+Le WP8615 utilise les endpoints `Blyw` et l'osmolateur les endpoints `Waterflowers`, en lecture seule. Les heures arrivent sans fuseau : elles sont lues dans celui de Home Assistant, sauf pour le WP8615 (heure de Chine, UTC+8). Détails de l'osmolateur : [README anglais](../../README.md#wi-fi-automatic-top-off-86132).
 
 ## Fonctionnement
 

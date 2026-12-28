@@ -85,6 +85,23 @@ TYPE_WP8621A = "86221"  # Constant.V1 — "Intelligent fish feeder (classic)"
 TYPE_WP8622 = "8622"  # Constant.U1
 TYPE_WP8623 = "8623"  # Constant.X1
 
+# Wi-Fi automatic top-off unit (Waterflowers).
+TYPE_WATERFLOWERS = "86132"
+EP_WATERFLOWERS_EQUIPMENT = "queryWaterflowersEquipment"  # field: id
+EP_WATERFLOWERS_RECORDS = "queryWaterflowersRecords"  # fields: mac, page
+EP_WATERFLOWERS_HOMEPAGE = "queryWaterflowersHomepage"  # field: mac
+
+# WP8615 dual-port feeder ("Blyw"). Port codes are sent in the "type" field.
+TYPE_WP8615 = "8615"  # Constant.c3
+EP_BLYW_HOMEPAGE = "queryBlywHomepage"  # field: mac -> realtime home data
+EP_BLYW_EQUIPMENT = "queryBlywEquipment"  # field: id -> settings / schedules
+EP_BLYW_FEED_NOW = "updateBlywFeed"  # fields: mac, type
+EP_BLYW_FEED_IS_OPEN = "updateBlywFeedIsOpen"  # fields: id, isOpen, type
+BLYW_PORT_LEFT = "0"
+BLYW_PORT_RIGHT = "1"
+# The Blyw feeding times carry no offset and are stored in China time.
+BLYW_TIME_ZONE = "Asia/Shanghai"
+
 # Manual-feed strategies.
 FEED_MODE_FEED_MAC = "feed_mac"  # updateBleyFeed(mac)
 FEED_MODE_ROTATE_ID = "rotate_id"  # queryBleyRotateUrl(id)
