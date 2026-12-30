@@ -109,12 +109,12 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
 
 ## Ondersteunde apparaten
 
-| Apparaat | Model-`type` | Entiteiten |
-|---|---|---|
-| **Automatische voederautomaat WP8621** (varianten N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
-| **Dubbele voederautomaat WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
-| **Automatisch wifi-bijvulsysteem** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
-| **Elk ander VSON-apparaat** | *gedetecteerd* | Online, Refresh |
+| Foto | Apparaat | Model-`type` | Entiteiten |
+|:---:|---|---|---|
+| <img src="../img/devices/wp8621.webp" width="120" alt="VSON WP8621" /> | **Automatische voederautomaat WP8621** (varianten N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| <img src="../img/devices/wp8615.webp" width="120" alt="VSON WP8615" /> | **Dubbele voederautomaat WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| <!-- devices/86132.webp --> | **Automatisch wifi-bijvulsysteem** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
+|  | **Elk ander VSON-apparaat** | *gedetecteerd* | Online, Refresh |
 
 De voederautomaat wordt aangestuurd via de `Bley`-endpoints van de cloud. Andere families worden toegevoegd in `custom_components/vson_cloud/devices.py` door een nieuwe `DeviceFamily` te declareren; aan de platforms hoeft niets te veranderen.
 

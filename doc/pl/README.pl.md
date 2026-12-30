@@ -109,12 +109,12 @@ Wszystkie są udokumentowane razem na [stronie projektu ReefTech](https://elwinm
 
 ## Obsługiwane urządzenia
 
-| Urządzenie | `type` modelu | Encje |
-|---|---|---|
-| **Automatyczny karmnik WP8621** (warianty N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
-| **Podwójny karmnik WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
-| **Automatyczna dolewka Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
-| **Każde inne urządzenie VSON** | *wykryty* | Online, Refresh |
+| Zdjęcie | Urządzenie | `type` modelu | Encje |
+|:---:|---|---|---|
+| <img src="../img/devices/wp8621.webp" width="120" alt="VSON WP8621" /> | **Automatyczny karmnik WP8621** (warianty N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| <img src="../img/devices/wp8615.webp" width="120" alt="VSON WP8615" /> | **Podwójny karmnik WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| <!-- devices/86132.webp --> | **Automatyczna dolewka Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
+|  | **Każde inne urządzenie VSON** | *wykryty* | Online, Refresh |
 
 Karmnikiem sterują chmurowe endpointy `Bley`. Inne rodziny dodaje się w `custom_components/vson_cloud/devices.py`, deklarując nową `DeviceFamily`; platformy nie wymagają żadnych zmian.
 

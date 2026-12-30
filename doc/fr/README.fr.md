@@ -107,12 +107,12 @@ L'ensemble est documenté sur la [page du projet ReefTech](https://elwinmage.git
 
 ## Appareils pris en charge
 
-| Appareil | `type` du modèle | Entités |
-|---|---|---|
-| **Distributeur automatique WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Nourrir maintenant (bouton), Dernière distribution, Batterie (%), Micrologiciel, Manque de nourriture (problème), En ligne, Distribution programmée (interrupteur), Rafraîchir |
-| **Distributeur double WP8615** | `8615` | Nourrir à gauche / à droite (boutons), Dernière distribution gauche / droite, Distribution programmée gauche / droite (interrupteurs), Micrologiciel, En ligne, Rafraîchir |
-| **Osmolateur automatique Wi-Fi** | `86132` | Pompe, sonde, alertes de niveau d'eau et de dépassement de temps, mode automatique, limite de temps, historique et événements de remplissage, En ligne, Rafraîchir |
-| **Tout autre appareil VSON** | *détecté* | En ligne, Rafraîchir |
+| Photo | Appareil | `type` du modèle | Entités |
+|:---:|---|---|---|
+| <img src="../img/devices/wp8621.webp" width="120" alt="VSON WP8621" /> | **Distributeur automatique WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Nourrir maintenant (bouton), Dernière distribution, Batterie (%), Micrologiciel, Manque de nourriture (problème), En ligne, Distribution programmée (interrupteur), Rafraîchir |
+| <img src="../img/devices/wp8615.webp" width="120" alt="VSON WP8615" /> | **Distributeur double WP8615** | `8615` | Nourrir à gauche / à droite (boutons), Dernière distribution gauche / droite, Distribution programmée gauche / droite (interrupteurs), Micrologiciel, En ligne, Rafraîchir |
+| <!-- devices/86132.webp --> | **Osmolateur automatique Wi-Fi** | `86132` | Pompe, sonde, alertes de niveau d'eau et de dépassement de temps, mode automatique, limite de temps, historique et événements de remplissage, En ligne, Rafraîchir |
+|  | **Tout autre appareil VSON** | *détecté* | En ligne, Rafraîchir |
 
 Le distributeur est piloté par les endpoints `Bley` du cloud. On ajoute d'autres familles dans `custom_components/vson_cloud/devices.py` en déclarant une nouvelle `DeviceFamily` ; aucune modification des plateformes n'est nécessaire.
 

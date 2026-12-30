@@ -109,12 +109,12 @@ Todos están documentados juntos en la [página del proyecto ReefTech](https://e
 
 ## Dispositivos compatibles
 
-| Dispositivo | `type` del modelo | Entidades |
-|---|---|---|
-| **Comedero automático WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
-| **Comedero doble WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
-| **Rellenador automático Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
-| **Cualquier otro dispositivo VSON** | *detectado* | Online, Refresh |
+| Foto | Dispositivo | `type` del modelo | Entidades |
+|:---:|---|---|---|
+| <img src="../img/devices/wp8621.webp" width="120" alt="VSON WP8621" /> | **Comedero automático WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| <img src="../img/devices/wp8615.webp" width="120" alt="VSON WP8615" /> | **Comedero doble WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| <!-- devices/86132.webp --> | **Rellenador automático Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
+|  | **Cualquier otro dispositivo VSON** | *detectado* | Online, Refresh |
 
 El comedero se controla mediante los endpoints `Bley` de la nube. Otras familias se añaden en `custom_components/vson_cloud/devices.py` declarando una nueva `DeviceFamily`; no hace falta ningún cambio en las plataformas.
 

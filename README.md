@@ -107,12 +107,12 @@ All of them are documented together on the [ReefTech project page](https://elwin
 
 ## Supported devices
 
-| Device | Model `type` | Entities |
-|---|---|---|
-| **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
-| **WP8615 dual-port fish feeder** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
-| **Wi-Fi automatic top-off unit** | `86132` | Online, pump, probe, warnings, automatic mode, time limit, top-off records and events, diagnostics, Refresh |
-| **Any other VSON device** | *detected* | Online, Refresh |
+| Photo | Device | Model `type` | Entities |
+|:---:|---|---|---|
+| <img src="doc/img/devices/wp8621.webp" width="120" alt="VSON WP8621" /> | **WP8621 automatic fish feeder** (variants N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| <img src="doc/img/devices/wp8615.webp" width="120" alt="VSON WP8615" /> | **WP8615 dual-port fish feeder** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| <!-- devices/86132.webp --> | **Wi-Fi automatic top-off unit** | `86132` | Online, pump, probe, warnings, automatic mode, time limit, top-off records and events, diagnostics, Refresh |
+|  | **Any other VSON device** | *detected* | Online, Refresh |
 
 The WP8621 is driven by the cloud's `Bley` endpoints, the WP8615 by the `Blyw` ones and the top-off unit by the `Waterflowers` ones. Other families are added in `custom_components/vson_cloud/devices.py` by declaring a new `DeviceFamily`.
 

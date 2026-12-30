@@ -109,12 +109,12 @@ Sono tutti documentati insieme sulla [pagina del progetto ReefTech](https://elwi
 
 ## Dispositivi supportati
 
-| Dispositivo | `type` del modello | Entità |
-|---|---|---|
-| **Mangiatoia automatica WP8621** (varianti N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
-| **Mangiatoia doppia WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
-| **Rabbocco automatico Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
-| **Qualsiasi altro dispositivo VSON** | *rilevato* | Online, Refresh |
+| Foto | Dispositivo | `type` del modello | Entità |
+|:---:|---|---|---|
+| <img src="../img/devices/wp8621.webp" width="120" alt="VSON WP8621" /> | **Mangiatoia automatica WP8621** (varianti N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| <img src="../img/devices/wp8615.webp" width="120" alt="VSON WP8615" /> | **Mangiatoia doppia WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| <!-- devices/86132.webp --> | **Rabbocco automatico Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
+|  | **Qualsiasi altro dispositivo VSON** | *rilevato* | Online, Refresh |
 
 La mangiatoia è comandata dagli endpoint `Bley` del cloud. Altre famiglie si aggiungono in `custom_components/vson_cloud/devices.py` dichiarando una nuova `DeviceFamily`; non serve alcuna modifica alle piattaforme.
 

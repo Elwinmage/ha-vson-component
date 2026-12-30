@@ -109,12 +109,12 @@ Estão todos documentados em conjunto na [página do projeto ReefTech](https://e
 
 ## Dispositivos suportados
 
-| Dispositivo | `type` do modelo | Entidades |
-|---|---|---|
-| **Alimentador automático WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
-| **Alimentador duplo WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
-| **Repositor automático Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
-| **Qualquer outro dispositivo VSON** | *detetado* | Online, Refresh |
+| Foto | Dispositivo | `type` do modelo | Entidades |
+|:---:|---|---|---|
+| <img src="../img/devices/wp8621.webp" width="120" alt="VSON WP8621" /> | **Alimentador automático WP8621** (variantes N/E/H/F/B/P/A/C) | `8621` | Feed now (button), Last feed time, Battery (%), Firmware, Food shortage (problem), Online, Scheduled feeding (switch), Refresh |
+| <img src="../img/devices/wp8615.webp" width="120" alt="VSON WP8615" /> | **Alimentador duplo WP8615** | `8615` | Feed left / right (buttons), Last feed time left / right, Scheduled feeding left / right (switches), Firmware, Online, Refresh |
+| <!-- devices/86132.webp --> | **Repositor automático Wi-Fi** | `86132` | Pump, probe, water level and timeout warnings, automatic mode, time limit, top-off records and events, Online, Refresh |
+|  | **Qualquer outro dispositivo VSON** | *detetado* | Online, Refresh |
 
 O alimentador é comandado pelos endpoints `Bley` da cloud. Outras famílias são acrescentadas em `custom_components/vson_cloud/devices.py` declarando uma nova `DeviceFamily`; não é preciso alterar as plataformas.
 
